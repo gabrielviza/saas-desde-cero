@@ -1,0 +1,11 @@
+{
+  "nombre": "Mesa Abierta",
+  "nicho": "cartas",
+  "flujo": "pedido",
+  "unidad": "Plato",
+  "modelo": "mensual",
+  "precio": 15,
+  "moneda": "USD",
+  "prueba": 14,
+  "modulos": ["qr", "whatsapp", "stock", "fotos"]
+}

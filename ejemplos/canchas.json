@@ -1,0 +1,24 @@
+{
+  "producto": {
+    "nombre": "Turno Verde",
+    "nicho": "canchas",
+    "unidad": "Cancha",
+    "flujo": "reserva",
+    "modelo": "mensual",
+    "moneda": "PEN",
+    "precio": 49,
+    "prueba": 14,
+    "modulos": [
+      "qr",
+      "whatsapp",
+      "fotos"
+    ]
+  },
+  "cliente": "el administrador de un centro deportivo",
+  "problema": "Organizar reservas y evitar dos confirmaciones para la misma hora.",
+  "metrica": "40 reservas confirmadas en el primer mes",
+  "pendientes": [
+    "Definir horarios de apertura y feriados",
+    "Solicitar una seña antes de confirmar la cancha"
+  ]
+}

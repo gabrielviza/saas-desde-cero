@@ -1,0 +1,6 @@
+name = "fotos-saas"
+main = "media.mjs"
+compatibility_date = "2026-08-01"
+[[r2_buckets]]
+binding = "FOTOS"
+bucket_name = "sustituir-por-tu-bucket"

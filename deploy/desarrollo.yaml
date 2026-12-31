@@ -1,0 +1,5 @@
+# Puerto de PostgreSQL solo para el servidor local de desarrollo.
+services:
+  db:
+    ports:
+      - "127.0.0.1:${PGPORT:-55432}:5432"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Diseña tu SaaS"
+  short_description: "Elige un nicho, un modelo de negocio y tus módulos"
+  default_prompt: "Usa $disena-saas para entrevistarme y adaptar esta base a mi idea."

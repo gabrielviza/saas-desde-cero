@@ -1,0 +1,4 @@
+\getenv clave APP_DB_PASSWORD
+CREATE ROLE aula LOGIN PASSWORD :'clave';
+GRANT CONNECT ON DATABASE plantilla TO aula;
+GRANT USAGE, CREATE ON SCHEMA public TO aula;

@@ -1,0 +1,24 @@
+{
+  "producto": {
+    "nombre": "Nuestro Día",
+    "nicho": "bodas",
+    "unidad": "Invitación",
+    "flujo": "asistencia",
+    "modelo": "evento",
+    "moneda": "USD",
+    "precio": 29,
+    "prueba": 7,
+    "modulos": [
+      "qr",
+      "fotos",
+      "stock"
+    ]
+  },
+  "cliente": "la pareja que organiza la boda",
+  "problema": "Reunir confirmaciones y contar asistentes sin exceder el aforo.",
+  "metrica": "el porcentaje de invitados que confirman su asistencia",
+  "pendientes": [
+    "Invitaciones privadas por familia con enlace individual",
+    "Registrar preferencias de menú"
+  ]
+}

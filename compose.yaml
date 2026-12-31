@@ -1,0 +1,108 @@
+x-db: &db
+  PGHOST: db
+  PGPORT: "5432"
+  PGDATABASE: plantilla
+  PGUSER: aula
+  PGPASSWORD: ${PGPASSWORD:?ejecuta npm run preparar}
+
+x-web: &web
+  build: .
+  restart: unless-stopped
+  environment:
+    <<: *db
+    APP_URL: ${APP_URL:?define APP_URL}
+    ALLOW_SIGNUP: ${ALLOW_SIGNUP:-}
+    PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:-}
+    TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+    TURNSTILE_SECRET: ${TURNSTILE_SECRET:-}
+    RESEND_API_KEY: ${RESEND_API_KEY:-}
+    EMAIL_FROM: ${EMAIL_FROM:-}
+    STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+    STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+    STRIPE_PRICE_ID: ${STRIPE_PRICE_ID:-}
+    ACCESS_TEAM: ${ACCESS_TEAM:-}
+    ACCESS_AUD: ${ACCESS_AUD:-}
+    ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+    R2_ENDPOINT: ${R2_ENDPOINT:-}
+    R2_BUCKET: ${R2_BUCKET:-}
+    R2_KEY_ID: ${R2_KEY_ID:-}
+    R2_SECRET: ${R2_SECRET:-}
+    MEDIA_WORKER_URL: ${MEDIA_WORKER_URL:-}
+    MEDIA_SECRET: ${MEDIA_SECRET:-}
+    VAPID_PUBLIC: ${VAPID_PUBLIC:-}
+    VAPID_PRIVATE: ${VAPID_PRIVATE:-}
+    VAPID_EMAIL: ${VAPID_EMAIL:-}
+    META_PIXEL_ID: ${META_PIXEL_ID:-}
+    META_TOKEN: ${META_TOKEN:-}
+    META_API_VERSION: ${META_API_VERSION:-}
+    BUSINESS_TZ: ${BUSINESS_TZ:-}
+
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: plantilla
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?ejecuta npm run preparar}
+      APP_DB_PASSWORD: ${PGPASSWORD:?ejecuta npm run preparar}
+    volumes:
+      - datos:/var/lib/postgresql/data
+      - ./deploy/rol.sql:/docker-entrypoint-initdb.d/01-rol.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "plantilla"]
+      interval: 4s
+      timeout: 3s
+      retries: 25
+  migrar:
+    <<: *web
+    environment: *db
+    command: ["node", "scripts/migrar.mjs"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    <<: *web
+    depends_on:
+      migrar:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    volumes:
+      - fotos:/workspace/uploads
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 6s
+      retries: 12
+  worker:
+    <<: *web
+    command: ["node","scripts/worker.mjs"]
+    depends_on:
+      migrar:
+        condition: service_completed_successfully
+    environment:
+      <<: *db
+      APP_URL: ${APP_URL:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      VAPID_PUBLIC: ${VAPID_PUBLIC:-}
+      VAPID_PRIVATE: ${VAPID_PRIVATE:-}
+      VAPID_EMAIL: ${VAPID_EMAIL:-}
+      META_PIXEL_ID: ${META_PIXEL_ID:-}
+      META_TOKEN: ${META_TOKEN:-}
+      META_API_VERSION: ${META_API_VERSION:-}
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CF_TUNNEL_TOKEN:-}
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  datos:
+  fotos:
